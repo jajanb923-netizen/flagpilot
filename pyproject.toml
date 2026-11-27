@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flagpilot"
+version = "1.0.0"
+description = "Prompt-to-experiment CLI copilot for Flagsmith (Toggle Wars, Track 02)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "jajanb923-netizen"}]
+
+[project.scripts]
+flagpilot = "flagpilot.cli:main"
+
+[project.optional-dependencies]
+# Only needed for `flagpilot simulate` (official Python SDK).
+simulate = ["flagsmith>=6.3.0"]
+
+[tool.setuptools.packages.find]
+include = ["flagpilot"]

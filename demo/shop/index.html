@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kunyuk Coffee — checkout experiment demo</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 560px;
+         margin: 4rem auto; padding: 0 1rem; color: #1c1c1e; }
+  .card { border: 1px solid #ddd; border-radius: 12px; padding: 1.5rem; }
+  .price { font-size: 2rem; font-weight: 700; }
+  button { font-size: 1.1rem; padding: .8rem 1.4rem; border: 0; border-radius: 8px;
+           background: #6f4e37; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  #status { margin-top: 1rem; color: #555; min-height: 1.2em; }
+  #debug { margin-top: 1rem; font-size: .8rem; color: #888; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>☕ Kunyuk Coffee</h1>
+  <p>Single-origin beans, roasted weekly. One bag, endless mornings.</p>
+  <p class="price">$18 / bag</p>
+  <!-- The checkout button text comes from the Flagsmith experiment flag
+       `checkout_button` (control "Buy now" vs variant "Get yours today").
+       getExperimentFlag() records the exposure; the click records a
+       `purchase` event. -->
+  <button id="checkout" disabled>Loading…</button>
+  <p id="status"></p>
+  <p id="debug"></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@flagsmith/flagsmith@12.4.0/index.js"></script>
+<script>
+  // A fresh identity per visit so the demo shows both variants across loads.
+  const identity = "demo-" + Math.random().toString(36).slice(2, 10);
+  const btn = document.getElementById("checkout");
+  const status = document.getElementById("status");
+  const debug = document.getElementById("debug");
+
+  flagsmith.init({
+    environmentID: "MREvd75rfLxcipttxXKXXQ",
+    identity: identity,
+    enableEvents: true,
+    onChange: (oldFlags, params) => {
+      // Resolve the experiment flag; this records the exposure.
+      const flag = flagsmith.getExperimentFlag("checkout_button");
+      const text = (flag && flag.value) ? flag.value : "Buy now";
+      btn.textContent = text;
+      btn.disabled = false;
+      debug.textContent = "identity " + identity + " · variant key: " +
+        ((flag && flag.variant) || "n/a") + " · value: " + JSON.stringify(text);
+    },
+  }).catch((err) => {
+    btn.textContent = "Buy now";
+    btn.disabled = false;
+    status.textContent = "Flagsmith unreachable — showing default. " + err;
+  });
+
+  btn.addEventListener("click", () => {
+    flagsmith.trackEvent("purchase");
+    status.textContent = "✓ Order placed — purchase event sent to Flagsmith.";
+    btn.disabled = true;
+  });
+</script>
+</body>
+</html>
