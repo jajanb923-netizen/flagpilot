@@ -396,7 +396,7 @@ def build_parser():
     p.add_argument("experiment", help="experiment name or id")
     p.set_defaults(func=cmd_results)
 
-    p = sub.add_parser("rollout", help="roll out the winner at 100%")
+    p = sub.add_parser("rollout", help="roll out the winner to all traffic")
     p.add_argument("experiment", help="experiment name or id")
     p.add_argument("--winner", required=True,
                    help="variant key: control or variant-b")
